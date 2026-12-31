@@ -1,7 +1,4 @@
-﻿using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
-using UnityEngine.UI;
+﻿using UnityEngine;
 
 public class WinLoss : MonoBehaviour
 {
@@ -16,46 +13,23 @@ public class WinLoss : MonoBehaviour
 
     void Start()
     {
-        plyController = GameObject.FindObjectOfType<PlayerController>();
+        if (plyController == null) plyController = GameObject.FindObjectOfType<PlayerController>();
+        if (tpB == null) tpB = GameObject.FindObjectOfType<TpBattle>();
     }
 
-    // Update is called once per frame
     void Update()
     {
-        plyController = GameObject.FindObjectOfType<PlayerController>();
-        tpB = GameObject.FindObjectOfType<TpBattle>();
+        // Keep the last result visible after the player or encounter is destroyed.
+        if (plyController != null) trash = plyController.die;
+        if (tpB != null) toGud = tpB.op;
 
-        trash = plyController.die;
-        toGud = tpB.op;
-
-        suk();
-        supa();
+        SetPanelScale(lost, trash ? new Vector3(2, 1, 2) : Vector3.zero);
+        SetPanelScale(winner, toGud ? new Vector3(4, 1, 4) : Vector3.zero);
     }
-    void suk()
+
+    private static void SetPanelScale(GameObject panel, Vector3 scale)
     {
-        if (trash == false)
-        {
-            lost.transform.localScale = new Vector3(0, 0, 0);
-
-        }
-      else  if (trash == true)
-        {
-            lost.transform.localScale = new Vector3(2, 1, 2);
-
-        }
-        
-    }
-    void supa()
-    {
-        if (toGud == false)
-        {
-            winner.transform.localScale = new Vector3(0, 0, 0);
-
-        }
-        else if (toGud == true)
-        {
-            winner.transform.localScale = new Vector3(4, 1, 4);
-
-        }
+        if (panel != null && panel.transform.localScale != scale)
+            panel.transform.localScale = scale;
     }
 }
