@@ -1,5 +1,4 @@
 ﻿using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class PlayerController : MonoBehaviour
@@ -30,22 +29,23 @@ public class PlayerController : MonoBehaviour
     public ParticleSystem boom;
 
     public ButtonHandler bHandler;
+    private bool defeatStarted;
 
 
     void Start()
     {
         playerHp = 30;
         startPos = transform.position;
-        smoke.SetActive(false);
+        if (smoke != null) smoke.SetActive(false);
     }
-    
+
     void Update()
     {
-        if(playerHp <= 0)
-        {             
+        if (playerHp <= 0 && !defeatStarted)
+        {
+            defeatStarted = true;
             die = true;
-           
-            StartCoroutine(destroybb());
+            StartCoroutine(PlayDefeat());
         }
 
         incresemovement();
@@ -66,7 +66,7 @@ public class PlayerController : MonoBehaviour
             transform.Rotate(Vector3.up * roatationSpeed * horizontalInput);
             transform.Translate(Vector3.forward * Time.deltaTime * speed * forwardInput);
         }
-       
+
 
     }
 
@@ -111,19 +111,11 @@ public class PlayerController : MonoBehaviour
             }
         }
     }
-   
-    IEnumerator destroybb()
+
+    private IEnumerator PlayDefeat()
     {
-        
-        if (die == true)
-        {           
-            yield return new WaitForSeconds(1);
-            boom.Play();
-            Destroy(me);
-           
-           
-        }
+        yield return new WaitForSeconds(1);
+        if (boom != null) boom.Play();
+        if (me != null) Destroy(me);
     }
-    
-    
 }
