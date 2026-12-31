@@ -1,8 +1,5 @@
-﻿using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.UI;
-
 
 public class HealthShow : MonoBehaviour
 {
@@ -14,47 +11,34 @@ public class HealthShow : MonoBehaviour
     public bool isNotShowing2;
     private bool myTurn;
 
-   
-   public ButtonHandler buttonH;
-   public PlayerController pc;
+    public ButtonHandler buttonH;
+    public PlayerController pc;
 
     private void Start()
     {
-       // buttonH = GameObject.FindObjectOfType<ButtonHandler>();
         pc = GameObject.FindObjectOfType<PlayerController>();
         eh = GameObject.Find("bad guy").GetComponent<Text>();
         ph = GameObject.Find("h").GetComponent<Text>();
     }
+
     void Update()
     {
         isNotShowing2 = pc.onOverWorld;
         myTurn = buttonH.yourTurn;
         on();
-
         healthBb();
     }
+
     public void on()
     {
-        if (isNotShowing2 == true)
-        {
-            image.transform.localScale = new Vector3(0, 0, 0);
-            
-        }
-        else if (isNotShowing2 == false)
-        {
-            image.transform.localScale = new Vector3(1, 1, 1);
-            
-        }
+        image.transform.localScale = isNotShowing2 ? Vector3.zero : Vector3.one;
     }
-    public void healthBb() 
+
+    public void healthBb()
     {
-        if (myTurn == true)
-        {
+        if (myTurn)
             ph.text = " " + pc.playerHp;
-        }
-        else if (myTurn == false)
-        {
+        else
             eh.text = " " + buttonH.total;
-        } 
     }
 }
