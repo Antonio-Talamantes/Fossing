@@ -16,9 +16,11 @@ public class ButtonManager : MonoBehaviour
 
     private void SetButtonScale(Vector3 scale)
     {
+        if (buttonList == null) return;
         foreach (GameObject button in buttonList)
         {
-            button.transform.localScale = scale;
+            if (button != null && button.transform.localScale != scale)
+                button.transform.localScale = scale;
         }
     }
 }
