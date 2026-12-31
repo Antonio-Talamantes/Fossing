@@ -3,14 +3,10 @@ using UnityEngine;
 
 public class PlayerController : MonoBehaviour
 {
-    private float speed = 20.0f;
-    private float horizontalInput;
-    private float forwardInput;
-    private float roatationSpeed = 5;
+    private const float Speed = 20.0f;
+    private const float RotationSpeed = 5;
     public int playerHp;
 
-    private float zBound = 6;
-    private float xBound = 13;
     public float gZBound = 6;
     public float gXBound = 13;
 
@@ -29,8 +25,8 @@ public class PlayerController : MonoBehaviour
     public ParticleSystem boom;
 
     public ButtonHandler bHandler;
-    private bool defeatStarted;
 
+    private bool defeatStarted;
 
     void Start()
     {
@@ -48,68 +44,34 @@ public class PlayerController : MonoBehaviour
             StartCoroutine(PlayDefeat());
         }
 
-        incresemovement();
+        if (!onOverWorld) return;
+
         MovePlayer();
         ConstrainPlayerPosition();
     }
-    void incresemovement()
+
+    private void MovePlayer()
     {
-        zBound = gZBound;
-        xBound = gXBound;
-    }
-    void MovePlayer() {
-        if (onOverWorld == true)
-        {
-            horizontalInput = Input.GetAxis("Horizontal");
-            forwardInput = Input.GetAxis("Vertical");
-
-            transform.Rotate(Vector3.up * roatationSpeed * horizontalInput);
-            transform.Translate(Vector3.forward * Time.deltaTime * speed * forwardInput);
-        }
-
-
+        float turn = Input.GetAxis("Horizontal");
+        float forward = Input.GetAxis("Vertical");
+        transform.Rotate(Vector3.up * RotationSpeed * turn);
+        transform.Translate(Vector3.forward * Time.deltaTime * Speed * forward);
     }
 
     private void OnCollisionEnter(Collision land)
     {
-        if(land.gameObject.tag == "overworld")
-        {
-            onOverWorld = true;
-            camera1.enabled = true;
-            camera1.GetComponent<AudioListener>();
-            camera2.enabled = false;
-        }
-
-        else
-
-        {
-            onOverWorld = false;
-            camera1.enabled = false;
-            camera2.enabled = true;
-        }
+        onOverWorld = land.gameObject.tag == "overworld";
+        if (camera1 != null) camera1.enabled = onOverWorld;
+        if (camera2 != null) camera2.enabled = !onOverWorld;
     }
-    void ConstrainPlayerPosition() {
 
-        if (onOverWorld == true)
-
-        {
-            if (transform.position.z < -zBound)
-            {
-                transform.position = new Vector3(transform.position.x, transform.position.y, -zBound);
-            }
-            if (transform.position.z > zBound)
-            {
-                transform.position = new Vector3(transform.position.x, transform.position.y, zBound);
-            }
-            if (transform.position.x < -xBound)
-            {
-                transform.position = new Vector3(-xBound, transform.position.y, transform.position.z);
-            }
-            if (transform.position.x > xBound)
-            {
-                transform.position = new Vector3(xBound, transform.position.y, transform.position.z);
-            }
-        }
+    private void ConstrainPlayerPosition()
+    {
+        Vector3 position = transform.position;
+        float x = Mathf.Clamp(position.x, -gXBound, gXBound);
+        float z = Mathf.Clamp(position.z, -gZBound, gZBound);
+        if (x != position.x || z != position.z)
+            transform.position = new Vector3(x, position.y, z);
     }
 
     private IEnumerator PlayDefeat()
