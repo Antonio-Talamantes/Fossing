@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using Fossing.Combat;
+using UnityEngine;
 
 public class TpBattle : MonoBehaviour
 {
@@ -78,14 +79,14 @@ public class TpBattle : MonoBehaviour
         if (lavaEnemy)
         {
             if (enemy1 != null) enemy1.SetActive(false);
-            PrepareNextFight(nextHealth: 15, xBound: 17, zBound: 10);
+            PrepareNextFight(nextHealth: BattleRules.SecondEnemyHealth, xBound: 17, zBound: 10);
             bHandler.yourTurn = true;
             lavaEnemy = false;
         }
         else if (stoneEnemy)
         {
             if (enemy2 != null) enemy2.SetActive(false);
-            PrepareNextFight(nextHealth: 20, xBound: 21, zBound: 14);
+            PrepareNextFight(nextHealth: BattleRules.FinalEnemyHealth, xBound: 21, zBound: 14);
             stoneEnemy = false;
         }
         else if (grassEnemy)
@@ -102,18 +103,18 @@ public class TpBattle : MonoBehaviour
         bHandler.total = nextHealth;
         playerC.gZBound = zBound;
         playerC.gXBound = xBound;
-        playerC.playerHp = 30;
-        bHandler.nextFight = 50;
+        playerC.playerHp = BattleRules.StartingHealth;
+        bHandler.nextFight = BattleRules.NextFightStep;
     }
 
     private void ResolveEscape()
     {
         if (lavaEnemy)
-            ReturnToOverworld(enemy1, new Vector3(-5, 2, 5), baseHealth: 10, bonusExclusive: 3);
+            ReturnToOverworld(enemy1, new Vector3(-5, 2, 5), baseHealth: BattleRules.FirstEnemyHealth, bonusExclusive: 3);
         else if (stoneEnemy)
-            ReturnToOverworld(enemy2, new Vector3(0, 1, 5), baseHealth: 15, bonusExclusive: 3);
+            ReturnToOverworld(enemy2, new Vector3(0, 1, 5), baseHealth: BattleRules.SecondEnemyHealth, bonusExclusive: 3);
         else if (grassEnemy)
-            ReturnToOverworld(enemy3, new Vector3(5, 1, 5), baseHealth: 20, bonusExclusive: 2);
+            ReturnToOverworld(enemy3, new Vector3(5, 1, 5), baseHealth: BattleRules.FinalEnemyHealth, bonusExclusive: 2);
     }
 
     private void ReturnToOverworld(GameObject enemy, Vector3 offset, int baseHealth, int bonusExclusive)
@@ -129,7 +130,7 @@ public class TpBattle : MonoBehaviour
         enemy.transform.position = overworld1.transform.position + offset;
         player.transform.position = playerC.startPos;
         bHandler.ran = false;
-        playerC.playerHp = 30;
+        playerC.playerHp = BattleRules.StartingHealth;
         bHandler.total = baseHealth + Random.Range(0, bonusExclusive);
     }
 }

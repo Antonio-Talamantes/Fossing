@@ -1,4 +1,5 @@
-﻿using System.Collections;
+﻿using Fossing.Combat;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -18,7 +19,7 @@ public class ButtonHandler : MonoBehaviour
     public int eAtk;
     public int ww;
     public int health;
-    public int nextFight = 50;
+    public int nextFight = BattleRules.NextFightStep;
 
     public ParticleSystem water;
     public ParticleSystem p;
@@ -40,7 +41,7 @@ public class ButtonHandler : MonoBehaviour
 
     public void Start()
     {
-        total = 10;
+        total = BattleRules.FirstEnemyHealth;
         eHp = total;
         ran = false;
 
@@ -113,7 +114,7 @@ public class ButtonHandler : MonoBehaviour
         if (!TryBeginMove()) return;
 
         PlayEffect(bspin);
-        DamageEnemy(2);
+        DamageEnemy(BattleRules.BallSpinDamage);
         EndPlayerMove();
     }
 
@@ -122,7 +123,7 @@ public class ButtonHandler : MonoBehaviour
         if (!TryBeginMove()) return;
 
         PlayEffect(water);
-        ww = Random.Range(0, 5);
+        ww = Random.Range(0, BattleRules.WaveDamageExclusive);
         DamageEnemy(ww);
         EndPlayerMove();
     }
@@ -132,7 +133,7 @@ public class ButtonHandler : MonoBehaviour
         if (!TryBeginMove()) return;
 
         PlayEffect(p);
-        health = Random.Range(1, 5);
+        health = Random.Range(BattleRules.MinimumHeal, BattleRules.HealExclusive);
         pController.playerHp += health;
         EndPlayerMove();
     }
@@ -144,7 +145,7 @@ public class ButtonHandler : MonoBehaviour
 
     public void Button5()
     {
-        nextFight -= 50;
+        nextFight -= BattleRules.NextFightStep;
         yourTurn = true;
         ShowMoveLabels();
     }
@@ -163,7 +164,7 @@ public class ButtonHandler : MonoBehaviour
 
     private void DamageEnemy(int damage)
     {
-        total -= damage;
+        total = BattleRules.HealthAfterDamage(total, damage);
         eHp = total;
     }
 
@@ -186,14 +187,14 @@ public class ButtonHandler : MonoBehaviour
 
     private IEnumerator EnemyFire()
     {
-        if (eHp <= 0) yield break;
+        if (!BattleRules.CanCounter(eHp)) yield break;
 
         // Roll before the delay so the order of random draws stays consistent.
-        eAtk = Random.Range(0, 6);
+        eAtk = Random.Range(0, BattleRules.CounterDamageExclusive);
         yield return new WaitForSeconds(2);
 
         if (pController == null) yield break;
-        pController.playerHp -= eAtk;
+        pController.playerHp = BattleRules.HealthAfterDamage(pController.playerHp, eAtk);
         yourTurn = true;
         PlayEffect(lavaBall);
         PlayEffect(earthQ);
