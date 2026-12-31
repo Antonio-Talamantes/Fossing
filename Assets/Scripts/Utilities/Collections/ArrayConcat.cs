@@ -1,14 +1,12 @@
 using System;
-using System.Collections.Generic;
-using System.Globalization;
-using System.Text;
 
 namespace Fossing.Utilities
 {
-    /// <summary>Concatenates two arrays into a new array using checked length arithmetic; rejects null.</summary>
     public static class ArrayConcat
     {
-        /// <summary>Concatenates two arrays into a new array using checked length arithmetic; rejects null.</summary>
+        /// <summary>
+        /// Concatenates two arrays into a new array using checked length arithmetic.
+        /// </summary>
         public static T[] Concat<T>(T[] first, T[] second)
         {
             if (first == null) throw new ArgumentNullException("first");

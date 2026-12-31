@@ -1,14 +1,12 @@
 using System;
-using System.Collections.Generic;
-using System.Globalization;
-using System.Text;
 
 namespace Fossing.Utilities
 {
-    /// <summary>Removes one matching suffix using ordinal comparison; rejects null arguments.</summary>
     public static class RemoveSuffix
     {
-        /// <summary>Removes one matching suffix using ordinal comparison; rejects null arguments.</summary>
+        /// <summary>
+        /// Removes one matching suffix using ordinal comparison.
+        /// </summary>
         public static string Apply(string value, string suffix)
         {
             if (value == null) throw new ArgumentNullException("value");

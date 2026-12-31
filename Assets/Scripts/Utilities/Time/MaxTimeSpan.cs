@@ -1,14 +1,15 @@
 using System;
-using System.Collections.Generic;
-using System.Globalization;
-using System.Text;
 
 namespace Fossing.Utilities
 {
-    /// <summary>Returns the longer of two signed durations.</summary>
     public static class MaxTimeSpan
     {
-        /// <summary>Returns the longer of two signed durations.</summary>
-        public static TimeSpan Get(TimeSpan first, TimeSpan second) { return first > second ? first : second; }
+        /// <summary>
+        /// Returns the greater signed duration. For example, -1 second is greater than -2 seconds.
+        /// </summary>
+        public static TimeSpan Get(TimeSpan first, TimeSpan second)
+        {
+            return first > second ? first : second;
+        }
     }
 }

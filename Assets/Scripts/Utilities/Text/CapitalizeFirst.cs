@@ -1,14 +1,13 @@
-using System;
-using System.Collections.Generic;
 using System.Globalization;
-using System.Text;
 
 namespace Fossing.Utilities
 {
-    /// <summary>Uppercases the first Unicode text element with invariant culture; null and empty inputs are preserved.</summary>
     public static class CapitalizeFirst
     {
-        /// <summary>Uppercases the first Unicode text element with invariant culture; null and empty inputs are preserved.</summary>
+        /// <summary>
+        /// Uppercases the first text element using invariant casing. Preserves null and empty
+        /// strings.
+        /// </summary>
         public static string Capitalize(string value)
         {
             if (string.IsNullOrEmpty(value)) return value;

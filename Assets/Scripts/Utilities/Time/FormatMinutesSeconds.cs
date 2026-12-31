@@ -1,19 +1,15 @@
 using System;
-using System.Collections.Generic;
-using System.Globalization;
-using System.Text;
 
 namespace Fossing.Utilities
 {
-    /// <summary>Formats a signed duration as total minutes and seconds, truncating fractional seconds and retaining a negative sign.</summary>
     public static class FormatMinutesSeconds
     {
-        /// <summary>Formats a signed duration as total minutes and seconds, truncating fractional seconds and retaining a negative sign.</summary>
+        /// <summary>
+        /// Formats elapsed time as mm:ss. Minutes can exceed 59. Fractional seconds are truncated.
+        /// </summary>
         public static string Format(TimeSpan value)
         {
-            long seconds = value.Ticks / TimeSpan.TicksPerSecond;
-            if (seconds < 0) seconds = -seconds;
-            return (value.Ticks < 0 ? "-" : "") + (seconds / 60).ToString("D2", CultureInfo.InvariantCulture) + ":" + (seconds % 60).ToString("D2", CultureInfo.InvariantCulture);
+            return ElapsedTime.Format(value, includeHours: false);
         }
     }
 }
