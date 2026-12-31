@@ -48,14 +48,26 @@ public class ButtonHandler : MonoBehaviour
         buttonManager = GameObject.FindObjectOfType<ButtonManager>();
         tp = GameObject.FindObjectOfType<TpBattle>();
 
-        bSpin = GameObject.Find("BallSpin").GetComponent<Text>();
-        wave = GameObject.Find("Wave").GetComponent<Text>();
-        heal = GameObject.Find("Heal").GetComponent<Text>();
-        run = GameObject.Find("Run").GetComponent<Text>();
+        if (bSpin == null) bSpin = FindLabel("BallSpin");
+        if (wave == null) wave = FindLabel("Wave");
+        if (heal == null) heal = FindLabel("Heal");
+        if (run == null) run = FindLabel("Run");
+    }
+
+    private static Text FindLabel(string objectName)
+    {
+        GameObject label = GameObject.Find(objectName);
+        return label == null ? null : label.GetComponent<Text>();
     }
 
     public void Update()
     {
+        if (pController == null)
+        {
+            HideBattleControls();
+            return;
+        }
+
         ded = pController.die;
         isNotShowing1 = pController.onOverWorld;
         show();
@@ -63,7 +75,7 @@ public class ButtonHandler : MonoBehaviour
 
     public void show()
     {
-        if (isNotShowing1)
+        if (isNotShowing1 || tp == null || buttonManager == null)
         {
             HideBattleControls();
             changeSize = false;
@@ -78,7 +90,7 @@ public class ButtonHandler : MonoBehaviour
         else if (eHp <= 0 && changeSize && press && !tp.op)
         {
             buttonManager.HideButton();
-            button2.transform.localScale = new Vector3(4, 4, 4);
+            if (button2 != null) button2.transform.localScale = new Vector3(4, 4, 4);
             changeSize = false;
         }
         else if (ded)
@@ -92,8 +104,8 @@ public class ButtonHandler : MonoBehaviour
 
     private void HideBattleControls()
     {
-        buttonManager.HideButton();
-        button2.transform.localScale = Vector3.zero;
+        if (buttonManager != null) buttonManager.HideButton();
+        if (button2 != null) button2.transform.localScale = Vector3.zero;
     }
 
     public void Button1()
@@ -127,7 +139,7 @@ public class ButtonHandler : MonoBehaviour
 
     public void Button4()
     {
-        if (yourTurn) ran = true;
+        if (yourTurn && pController != null) ran = true;
     }
 
     public void Button5()
@@ -139,7 +151,7 @@ public class ButtonHandler : MonoBehaviour
 
     private bool TryBeginMove()
     {
-        if (!yourTurn) return false;
+        if (!yourTurn || pController == null) return false;
         yourTurn = false;
         return true;
     }
@@ -158,18 +170,18 @@ public class ButtonHandler : MonoBehaviour
     private void EndPlayerMove()
     {
         StartCoroutine(EnemyFire());
-        bSpin.text = "It's";
-        wave.text = "The";
-        heal.text = "opponent";
-        run.text = "turn";
+        if (bSpin != null) bSpin.text = "It's";
+        if (wave != null) wave.text = "The";
+        if (heal != null) heal.text = "opponent";
+        if (run != null) run.text = "turn";
     }
 
     private void ShowMoveLabels()
     {
-        bSpin.text = "Ball Spin";
-        wave.text = "Water Wave";
-        heal.text = "Heal";
-        run.text = "Run";
+        if (bSpin != null) bSpin.text = "Ball Spin";
+        if (wave != null) wave.text = "Water Wave";
+        if (heal != null) heal.text = "Heal";
+        if (run != null) run.text = "Run";
     }
 
     private IEnumerator EnemyFire()
@@ -180,6 +192,7 @@ public class ButtonHandler : MonoBehaviour
         eAtk = Random.Range(0, 6);
         yield return new WaitForSeconds(2);
 
+        if (pController == null) yield break;
         pController.playerHp -= eAtk;
         yourTurn = true;
         PlayEffect(lavaBall);
