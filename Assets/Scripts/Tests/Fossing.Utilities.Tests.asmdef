@@ -1,0 +1,12 @@
+{
+    "name": "Fossing.Utilities.Tests",
+    "references": [
+        "Fossing.Utilities"
+    ],
+    "optionalUnityReferences": [
+        "TestAssemblies"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ]
+}
