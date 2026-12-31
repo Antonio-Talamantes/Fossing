@@ -1,14 +1,12 @@
 using System;
-using System.Collections.Generic;
-using System.Globalization;
-using System.Text;
 
 namespace Fossing.Utilities
 {
-    /// <summary>Checks for an ordinal case-insensitive substring; rejects null arguments.</summary>
     public static class ContainsIgnoreCase
     {
-        /// <summary>Checks for an ordinal case-insensitive substring; rejects null arguments.</summary>
+        /// <summary>
+        /// Checks for an ordinal case-insensitive substring.
+        /// </summary>
         public static bool Check(string value, string search)
         {
             if (value == null) throw new ArgumentNullException("value");

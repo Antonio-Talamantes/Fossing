@@ -1,14 +1,13 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
-using System.Text;
 
 namespace Fossing.Utilities
 {
-    /// <summary>Eagerly returns neighboring sequence elements as key-value pairs in one pass; rejects null.</summary>
     public static class AdjacentPairs
     {
-        /// <summary>Eagerly returns neighboring sequence elements as key-value pairs in one pass; rejects null.</summary>
+        /// <summary>
+        /// Eagerly returns neighboring sequence elements as key-value pairs in one pass.
+        /// </summary>
         public static List<KeyValuePair<T, T>> Create<T>(IEnumerable<T> source)
         {
             if (source == null) throw new ArgumentNullException("source");
@@ -18,7 +17,11 @@ namespace Fossing.Utilities
                 if (!iterator.MoveNext()) return result;
                 T previous = iterator.Current;
                 while (iterator.MoveNext())
-                { result.Add(new KeyValuePair<T, T>(previous, iterator.Current)); previous = iterator.Current; }
+                {
+                    T current = iterator.Current;
+                    result.Add(new KeyValuePair<T, T>(previous, current));
+                    previous = current;
+                }
             }
             return result;
         }

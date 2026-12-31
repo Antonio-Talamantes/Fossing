@@ -1,14 +1,14 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
-using System.Text;
 
 namespace Fossing.Utilities
 {
-    /// <summary>Eagerly groups a sequence into independent arrays with a positive maximum batch size; the last batch may be smaller.</summary>
     public static class BatchItems
     {
-        /// <summary>Eagerly groups a sequence into independent arrays with a positive maximum batch size; the last batch may be smaller.</summary>
+        /// <summary>
+        /// Splits a sequence into arrays of at most batchSize elements and keeps any partial final
+        /// batch.
+        /// </summary>
         public static List<T[]> Create<T>(IEnumerable<T> source, int batchSize)
         {
             if (source == null) throw new ArgumentNullException("source");
@@ -18,7 +18,11 @@ namespace Fossing.Utilities
             foreach (T value in source)
             {
                 current.Add(value);
-                if (current.Count == batchSize) { result.Add(current.ToArray()); current.Clear(); }
+                if (current.Count == batchSize)
+                {
+                    result.Add(current.ToArray());
+                    current.Clear();
+                }
             }
             if (current.Count > 0) result.Add(current.ToArray());
             return result;

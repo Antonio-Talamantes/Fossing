@@ -1,20 +1,20 @@
-using System;
 using System.Collections.Generic;
-using System.Globalization;
-using System.Text;
 
 namespace Fossing.Utilities
 {
-    /// <summary>Removes whitespace-only lines, preserves other line content, and joins retained lines with LF; rejects null.</summary>
     public static class RemoveBlankLines
     {
-        /// <summary>Removes whitespace-only lines, preserves other line content, and joins retained lines with LF; rejects null.</summary>
+        /// <summary>
+        /// Drops blank lines and joins the remaining lines with LF, preserving indentation.
+        /// </summary>
         public static string Remove(string value)
         {
-            if (value == null) throw new ArgumentNullException("value");
-            string[] lines = value.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n');
+            string[] lines = SplitLines.Split(value);
             List<string> retained = new List<string>();
-            foreach (string line in lines) if (!string.IsNullOrWhiteSpace(line)) retained.Add(line);
+            foreach (string line in lines)
+            {
+                if (!string.IsNullOrWhiteSpace(line)) retained.Add(line);
+            }
             return string.Join("\n", retained.ToArray());
         }
     }

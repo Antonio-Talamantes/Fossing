@@ -1,14 +1,15 @@
-using System;
-using System.Collections.Generic;
-using System.Globalization;
-using System.Text;
-
 namespace Fossing.Utilities
 {
-    /// <summary>Tests a character for AsciiHexDigit membership; non-ASCII characters return false.</summary>
     public static class IsAsciiHexDigit
     {
-        /// <summary>Tests a character for AsciiHexDigit membership; non-ASCII characters return false.</summary>
-        public static bool Check(char value) { return value >= '0' && value <= '9' || value >= 'A' && value <= 'F' || value >= 'a' && value <= 'f'; }
+        /// <summary>
+        /// Accepts 0-9 and either case of A-F.
+        /// </summary>
+        public static bool Check(char value)
+        {
+            return IsAsciiDigit.Check(value) ||
+                   value >= 'A' && value <= 'F' ||
+                   value >= 'a' && value <= 'f';
+        }
     }
 }
