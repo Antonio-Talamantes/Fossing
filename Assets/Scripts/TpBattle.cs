@@ -1,10 +1,7 @@
-﻿using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
+﻿using UnityEngine;
 
 public class TpBattle : MonoBehaviour
 {
-    private int death = 1;
     public int enemyhp;
 
     public GameObject player;
@@ -28,7 +25,7 @@ public class TpBattle : MonoBehaviour
     public ParticleSystem boom1;
     public ParticleSystem boom2;
     public ParticleSystem boom3;
-   
+
     void Start()
     {
         bHandler = GameObject.FindObjectOfType<ButtonHandler>();
@@ -38,161 +35,85 @@ public class TpBattle : MonoBehaviour
         stoneEnemy = false;
         grassEnemy = false;
     }
-     void Update()
+
+    void Update()
     {
         enemyhp = bHandler.eHp;
+        if (bHandler.nextFight == 0) enemyDefeated = true;
 
-        if (bHandler.nextFight == 0)
-        {
-            enemyDefeated = true;
-        }
-
-        enemyded();
-        running();
-       
+        if (enemyDefeated) ResolveVictory();
+        if (bHandler.ran) ResolveEscape();
     }
 
     void OnCollisionEnter(Collision collision)
     {
-        if (collision.gameObject.tag == "enemy1")
-        {           
-            MovePlayerToBattlePlane1();
-        }
-        if (collision.gameObject.tag == "enemy2")
-        {         
-            MovePlayerToBattlePlane2();
-        }
-       if (collision.gameObject.tag == "enemy3")
-        { 
-            MovePlayerToBattlePlane3();
-        }
-        if (collision.gameObject.tag == "battlePlane1")
+        switch (collision.gameObject.tag)
         {
-            lavaEnemy = true;            
-        }
-       if (collision.gameObject.tag == "battlePlane2")
-        {
-            stoneEnemy = true;
-        }
-        if (collision.gameObject.tag == "battlePlane3")
-        {
-            grassEnemy = true;
+            case "enemy1": MoveToBattle(battleplane1, enemy1); break;
+            case "enemy2": MoveToBattle(battleplane2, enemy2); break;
+            case "enemy3": MoveToBattle(battleplane3, enemy3); break;
+            case "battlePlane1": lavaEnemy = true; break;
+            case "battlePlane2": stoneEnemy = true; break;
+            case "battlePlane3": grassEnemy = true; break;
         }
     }
-    void enemyded()
+
+    private void MoveToBattle(GameObject plane, GameObject enemy)
     {
-        
-        if (enemyDefeated == true && lavaEnemy == true)
+        Vector3 position = plane.transform.position + new Vector3(0, 0.5f, 0);
+        player.transform.position = position;
+        enemy.transform.position = position + new Vector3(0, 0.5f, 10);
+    }
+
+    private void ResolveVictory()
+    {
+        if (lavaEnemy)
         {
             enemy1.SetActive(false);
-            MovePlayerToOverworld1();
-            bHandler.total = 15;
+            PrepareNextFight(nextHealth: 15, xBound: 17, zBound: 10);
             bHandler.yourTurn = true;
-            playerC.gZBound = 10;
-            playerC.gXBound = 17;
-            playerC.playerHp = 30;
-            bHandler.nextFight = 50;
             lavaEnemy = false;
         }
-       if (enemyDefeated == true && stoneEnemy == true)
+        else if (stoneEnemy)
         {
             enemy2.SetActive(false);
-            MovePlayerToOverworld1();
-            bHandler.total = 20;
-            playerC.gZBound = 14;
-            playerC.gXBound = 21;
-            playerC.playerHp = 30;
-            bHandler.nextFight = 50;
+            PrepareNextFight(nextHealth: 20, xBound: 21, zBound: 14);
             stoneEnemy = false;
         }
-        if (enemyDefeated == true && grassEnemy == true)
+        else if (grassEnemy)
         {
             enemy3.SetActive(false);
-
-            op = true; 
+            op = true;
         }
     }
-    void running()
-    {
-        if (bHandler.ran == true && lavaEnemy == true)
-        {
-            Vector3 enemyOffset = new Vector3(-5, 2, 5);
 
-            enemy1.transform.position = overworld1.transform.position + enemyOffset;
-
-            player.transform.position = playerC.startPos;
-            bHandler.ran = false;
-            playerC.playerHp = 30;
-            bHandler.total = 10;
-            bHandler.total = bHandler.total + Random.Range(0 , 3); 
-        }
-
-        if (bHandler.ran == true && stoneEnemy == true)
-        {
-            Vector3 enemyOffset = new Vector3(0, 1, 5);
-
-            enemy2.transform.position = overworld1.transform.position + enemyOffset;
-
-            player.transform.position = playerC.startPos;
-            bHandler.ran = false;
-            playerC.playerHp = 30;
-            bHandler.total = 15;
-            bHandler.total = bHandler.total + Random.Range(0, 3);
-        }
-
-        if (bHandler.ran == true && grassEnemy == true)
-        {
-            Vector3 enemyOffset = new Vector3(5, 1, 5);
-
-            enemy3.transform.position = overworld1.transform.position + enemyOffset;
-
-            player.transform.position = playerC.startPos;
-            bHandler.ran = false;
-            playerC.playerHp = 30;
-            bHandler.total = 20;
-            bHandler.total = bHandler.total + Random.Range(0, 2);
-        }
-    }
-    void MovePlayerToOverworld1()
+    private void PrepareNextFight(int nextHealth, float xBound, float zBound)
     {
         enemyDefeated = false;
         player.transform.position = playerC.startPos;
-        
-        
-        
+        bHandler.total = nextHealth;
+        playerC.gZBound = zBound;
+        playerC.gXBound = xBound;
+        playerC.playerHp = 30;
+        bHandler.nextFight = 50;
     }
 
-    void MovePlayerToBattlePlane1()
+    private void ResolveEscape()
     {
-        Vector3 yOffset = new Vector3(0, .5f, 0);
-        Vector3 enemyOffset = new Vector3(0, .5f, 10);
-
-        Vector3 battlePlanePos = battleplane1.transform.position + yOffset;
-
-        player.transform.position = battlePlanePos;
-        enemy1.transform.position = battlePlanePos + enemyOffset;
+        if (lavaEnemy)
+            ReturnToOverworld(enemy1, new Vector3(-5, 2, 5), baseHealth: 10, bonusExclusive: 3);
+        else if (stoneEnemy)
+            ReturnToOverworld(enemy2, new Vector3(0, 1, 5), baseHealth: 15, bonusExclusive: 3);
+        else if (grassEnemy)
+            ReturnToOverworld(enemy3, new Vector3(5, 1, 5), baseHealth: 20, bonusExclusive: 2);
     }
 
-    void MovePlayerToBattlePlane2()
+    private void ReturnToOverworld(GameObject enemy, Vector3 offset, int baseHealth, int bonusExclusive)
     {
-        Vector3 yOffset = new Vector3(0, .5f, 0);
-        Vector3 enemyOffset = new Vector3(0, .5f, 10);
-
-        Vector3 battlePlanePos = battleplane2.transform.position + yOffset;
-
-        player.transform.position = battlePlanePos;
-        enemy2.transform.position = battlePlanePos + enemyOffset;
-    }
-
-    void MovePlayerToBattlePlane3()
-    {
-        Vector3 yOffset = new Vector3(0, .5f, 0);
-        Vector3 enemyOffset = new Vector3(0, .5f, 10);
-
-        Vector3 battlePlanePos = battleplane3.transform.position + yOffset;
-
-        player.transform.position = battlePlanePos;
-        enemy3.transform.position = battlePlanePos + enemyOffset;
+        enemy.transform.position = overworld1.transform.position + offset;
+        player.transform.position = playerC.startPos;
+        bHandler.ran = false;
+        playerC.playerHp = 30;
+        bHandler.total = baseHealth + Random.Range(0, bonusExclusive);
     }
 }
-

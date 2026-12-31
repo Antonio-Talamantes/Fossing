@@ -1,16 +1,11 @@
 ﻿using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
 public class ButtonHandler : MonoBehaviour
 {
-
-
     public Button button;
     public Button button2;
-
-    
 
     public Text bSpin;
     public Text wave;
@@ -34,9 +29,7 @@ public class ButtonHandler : MonoBehaviour
 
     private PlayerController pController;
     private ButtonManager buttonManager;
-    private HealthShow hs;
     private TpBattle tp;
-
 
     public bool yourTurn = true;
     public bool isNotShowing1;
@@ -44,7 +37,6 @@ public class ButtonHandler : MonoBehaviour
     public bool changeSize;
     public bool ded;
     private bool press = true;
-    private bool thing = true;
 
     public void Start()
     {
@@ -54,191 +46,140 @@ public class ButtonHandler : MonoBehaviour
 
         pController = GameObject.FindObjectOfType<PlayerController>();
         buttonManager = GameObject.FindObjectOfType<ButtonManager>();
-        hs = GameObject.FindObjectOfType<HealthShow>();
         tp = GameObject.FindObjectOfType<TpBattle>();
 
         bSpin = GameObject.Find("BallSpin").GetComponent<Text>();
         wave = GameObject.Find("Wave").GetComponent<Text>();
         heal = GameObject.Find("Heal").GetComponent<Text>();
         run = GameObject.Find("Run").GetComponent<Text>();
-
-
     }
 
     public void Update()
     {
-       
         ded = pController.die;
-
         isNotShowing1 = pController.onOverWorld;
-       
         show();
-
     }
 
     public void show()
     {
-       
-
-        if (isNotShowing1 == true)
+        if (isNotShowing1)
         {
-            buttonManager.HideButton();
-
+            HideBattleControls();
             changeSize = false;
-
-            button2.transform.localScale = new Vector3(0, 0, 0);
+            return;
         }
 
-        else if (eHp >= 1 && isNotShowing1 == false && changeSize == false && press == true && tp.op == false)
+        if (eHp > 0 && !changeSize && press && !tp.op)
         {
             buttonManager.AppearButton();
             changeSize = true;
-           
         }
-
-
-        else if (eHp <= 0 && isNotShowing1 == false && changeSize == true && press == true && tp.op == false)
-            {           
+        else if (eHp <= 0 && changeSize && press && !tp.op)
+        {
             buttonManager.HideButton();
             button2.transform.localScale = new Vector3(4, 4, 4);
-            changeSize = false;          
-            }
-
-        else if (ded == true)
+            changeSize = false;
+        }
+        else if (ded)
         {
             press = false;
-            buttonManager.HideButton();
-            button2.transform.localScale = new Vector3(0, 0, 0);
+            HideBattleControls();
         }
 
-        if (isNotShowing1 == false && tp.op == true)
-        {
-            buttonManager.HideButton();
-
-            button2.transform.localScale = new Vector3(0, 0, 0);
-        }
+        if (tp.op) HideBattleControls();
     }
+
+    private void HideBattleControls()
+    {
+        buttonManager.HideButton();
+        button2.transform.localScale = Vector3.zero;
+    }
+
     public void Button1()
     {
-        if (yourTurn == true)
-        {
-            yourTurn = false;
+        if (!TryBeginMove()) return;
 
-            countdownbs();
-          
-
-            bSpin.text = "It's";
-            wave.text = "The";
-            heal.text = "opponent";
-            run.text = "turn";
-        }
+        bspin.Play();
+        DamageEnemy(2);
+        EndPlayerMove();
     }
+
     public void Button2()
     {
-        if (yourTurn == true)
-        {
-            yourTurn = false;
+        if (!TryBeginMove()) return;
 
-            countdownww();
-          
-
-            bSpin.text = "It's";
-            wave.text = "The";
-            heal.text = "opponent";
-            run.text = "turn";
-        }
+        water.Play();
+        ww = Random.Range(0, 5);
+        DamageEnemy(ww);
+        EndPlayerMove();
     }
+
     public void Button3()
     {
-        if (yourTurn == true)
-        {
-            yourTurn = false;
+        if (!TryBeginMove()) return;
 
-            countUp();
-           
-
-            bSpin.text = "It's";
-            wave.text = "The";
-            heal.text = "opponent";
-            run.text = "turn";
-        }
+        p.Play();
+        health = Random.Range(1, 5);
+        pController.playerHp += health;
+        EndPlayerMove();
     }
+
     public void Button4()
     {
-        if (yourTurn == true)
-        {
-            ran = true;
-            Debug.Log("hola");
-
-        }
+        if (yourTurn) ran = true;
     }
+
     public void Button5()
     {
-        nextFight = nextFight - 50;
+        nextFight -= 50;
         yourTurn = true;
+        ShowMoveLabels();
+    }
 
+    private bool TryBeginMove()
+    {
+        if (!yourTurn) return false;
+        yourTurn = false;
+        return true;
+    }
+
+    private void DamageEnemy(int damage)
+    {
+        total -= damage;
+        eHp = total;
+    }
+
+    private void EndPlayerMove()
+    {
+        StartCoroutine(EnemyFire());
+        bSpin.text = "It's";
+        wave.text = "The";
+        heal.text = "opponent";
+        run.text = "turn";
+    }
+
+    private void ShowMoveLabels()
+    {
         bSpin.text = "Ball Spin";
         wave.text = "Water Wave";
         heal.text = "Heal";
         run.text = "Run";
-       
-    }
-    
-  
-    private void countdownbs()
-    {
-        bspin.Play();
-        total = total - 2;
-        eHp = total;
-        StartCoroutine(EnemyFire());
-      
-    }
-    private void countdownww()
-    {
-        water.Play();
-        ww = Random.Range(0, 5);
-        total = total - ww;
-        eHp = total;
-        StartCoroutine(EnemyFire());
-    }
-    private void countUp()
-    {
-        p.Play();
-        health = Random.Range(1, 5);
-        pController.playerHp = pController.playerHp + health;
-        StartCoroutine(EnemyFire());
     }
 
-    IEnumerator EnemyFire() 
+    private IEnumerator EnemyFire()
     {
-        if (eHp >= 1)
-        {
-            eAtk = Random.Range(0, 6);
-            yield return new WaitForSeconds(2);
+        if (eHp <= 0) yield break;
 
-            pController.playerHp = pController.playerHp - eAtk;
-            yourTurn = true;
+        // Roll before the delay so the order of random draws stays consistent.
+        eAtk = Random.Range(0, 6);
+        yield return new WaitForSeconds(2);
 
-            lavaBall.Play();
-            earthQ.Play();
-            grass.Play();
-
-          //  StartCoroutine(effect());
-
-            bSpin.text = "Ball Spin";
-            wave.text = "Water Wave";
-            heal.text = "Heal";
-            run.text = "Run";           
-        }  
-      
+        pController.playerHp -= eAtk;
+        yourTurn = true;
+        lavaBall.Play();
+        earthQ.Play();
+        grass.Play();
+        ShowMoveLabels();
     }
-   
-   /* IEnumerator effect()
-    {
-        if (ded == true)
-        {
-            yield return new WaitForSeconds(.1f);
-            bang.Play();
-        }
-    }*/
 }
