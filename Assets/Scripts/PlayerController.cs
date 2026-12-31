@@ -1,4 +1,5 @@
-﻿using System.Collections;
+﻿using Fossing.Combat;
+using System.Collections;
 using UnityEngine;
 
 public class PlayerController : MonoBehaviour
@@ -30,7 +31,7 @@ public class PlayerController : MonoBehaviour
 
     void Start()
     {
-        playerHp = 30;
+        playerHp = BattleRules.StartingHealth;
         startPos = transform.position;
         if (smoke != null) smoke.SetActive(false);
     }
