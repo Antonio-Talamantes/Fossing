@@ -1,6 +1,4 @@
-﻿using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
+﻿using UnityEngine;
 
 public class CameraControl : MonoBehaviour
 {
@@ -10,8 +8,6 @@ public class CameraControl : MonoBehaviour
     private Vector3 offsetBattle = new Vector3(0, 25, 0);
     private PlayerController playerController;
 
-
-
     public bool backVeiw;
 
     public float speed = 1;
@@ -19,45 +15,28 @@ public class CameraControl : MonoBehaviour
 
     void Start()
     {
-        transform.position = player.transform.position + offsetOverWorld;
+        if (player != null)
+            transform.position = player.transform.position + offsetOverWorld;
         playerController = GameObject.FindObjectOfType<PlayerController>();
-
-
-
     }
-
 
     void Update()
     {
+        if (playerController == null || player == null) return;
+
         backVeiw = playerController.onOverWorld;
-        if (backVeiw == true)
+        if (backVeiw)
         {
-            isOnoverworld();
+            Transform target = player.transform;
+            transform.rotation = target.rotation;
+            Quaternion orbit = Quaternion.Euler(-30, target.eulerAngles.y, 0);
+            transform.position = target.position + orbit * offsetOverWorld;
         }
-        if (backVeiw == false)
+        else if (battleCam1 != null)
         {
-            isOnBattle();
+            Transform battleCamera = battleCam1.transform;
+            battleCamera.position = player.transform.position + offsetBattle;
+            battleCamera.Rotate(Vector3.forward, battleRotation * Time.fixedDeltaTime);
         }
-    }
-    void isOnoverworld()
-    {
-
-        transform.position = player.transform.position + offsetOverWorld;
-        transform.rotation = player.transform.rotation;
-        float desiredAngle = player.transform.eulerAngles.y;
-
-        Quaternion rotation = Quaternion.Euler(-30, desiredAngle, 0);
-        transform.position = player.transform.position + (rotation * offsetOverWorld);
-
-    }
-    void isOnBattle()
-    {
-        
-
-        Vector3 battleCamOffset = new Vector3(0, 25, 0);
-
-        battleCam1.transform.position = player.transform.position + battleCamOffset;
-        battleCam1.transform.Rotate(Vector3.forward, battleRotation * Time.fixedDeltaTime);
-
     }
 }
