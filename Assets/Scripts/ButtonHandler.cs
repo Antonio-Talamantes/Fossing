@@ -100,7 +100,7 @@ public class ButtonHandler : MonoBehaviour
     {
         if (!TryBeginMove()) return;
 
-        bspin.Play();
+        PlayEffect(bspin);
         DamageEnemy(2);
         EndPlayerMove();
     }
@@ -109,7 +109,7 @@ public class ButtonHandler : MonoBehaviour
     {
         if (!TryBeginMove()) return;
 
-        water.Play();
+        PlayEffect(water);
         ww = Random.Range(0, 5);
         DamageEnemy(ww);
         EndPlayerMove();
@@ -119,7 +119,7 @@ public class ButtonHandler : MonoBehaviour
     {
         if (!TryBeginMove()) return;
 
-        p.Play();
+        PlayEffect(p);
         health = Random.Range(1, 5);
         pController.playerHp += health;
         EndPlayerMove();
@@ -142,6 +142,11 @@ public class ButtonHandler : MonoBehaviour
         if (!yourTurn) return false;
         yourTurn = false;
         return true;
+    }
+
+    private static void PlayEffect(ParticleSystem effect)
+    {
+        if (effect != null) effect.Play();
     }
 
     private void DamageEnemy(int damage)
@@ -177,9 +182,9 @@ public class ButtonHandler : MonoBehaviour
 
         pController.playerHp -= eAtk;
         yourTurn = true;
-        lavaBall.Play();
-        earthQ.Play();
-        grass.Play();
+        PlayEffect(lavaBall);
+        PlayEffect(earthQ);
+        PlayEffect(grass);
         ShowMoveLabels();
     }
 }
