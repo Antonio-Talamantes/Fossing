@@ -14,15 +14,29 @@ public class HealthShow : MonoBehaviour
     public ButtonHandler buttonH;
     public PlayerController pc;
 
+    private string playerText;
+    private string enemyText;
+    private int lastPlayerHp;
+    private int lastEnemyHp;
+
     private void Start()
     {
-        pc = GameObject.FindObjectOfType<PlayerController>();
-        eh = GameObject.Find("bad guy").GetComponent<Text>();
-        ph = GameObject.Find("h").GetComponent<Text>();
+        if (pc == null) pc = GameObject.FindObjectOfType<PlayerController>();
+        if (buttonH == null) buttonH = GameObject.FindObjectOfType<ButtonHandler>();
+        if (eh == null) eh = FindLabel("bad guy");
+        if (ph == null) ph = FindLabel("h");
+    }
+
+    private static Text FindLabel(string objectName)
+    {
+        GameObject label = GameObject.Find(objectName);
+        return label == null ? null : label.GetComponent<Text>();
     }
 
     void Update()
     {
+        if (pc == null || buttonH == null) return;
+
         isNotShowing2 = pc.onOverWorld;
         myTurn = buttonH.yourTurn;
         on();
@@ -31,14 +45,27 @@ public class HealthShow : MonoBehaviour
 
     public void on()
     {
-        image.transform.localScale = isNotShowing2 ? Vector3.zero : Vector3.one;
+        if (image == null) return;
+        Vector3 scale = isNotShowing2 ? Vector3.zero : Vector3.one;
+        if (image.transform.localScale != scale) image.transform.localScale = scale;
     }
 
     public void healthBb()
     {
-        if (myTurn)
-            ph.text = " " + pc.playerHp;
-        else
-            eh.text = " " + buttonH.total;
+        if (myTurn && pc != null)
+            UpdateLabel(ph, pc.playerHp, ref lastPlayerHp, ref playerText);
+        else if (!myTurn && buttonH != null)
+            UpdateLabel(eh, buttonH.total, ref lastEnemyHp, ref enemyText);
+    }
+
+    private static void UpdateLabel(Text label, int hp, ref int previous, ref string display)
+    {
+        if (label == null) return;
+        if (display == null || previous != hp)
+        {
+            previous = hp;
+            display = " " + hp;
+        }
+        if (label.text != display) label.text = display;
     }
 }
