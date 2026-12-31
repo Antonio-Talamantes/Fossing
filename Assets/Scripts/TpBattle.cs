@@ -28,8 +28,8 @@ public class TpBattle : MonoBehaviour
 
     void Start()
     {
-        bHandler = GameObject.FindObjectOfType<ButtonHandler>();
-        playerC = GameObject.FindObjectOfType<PlayerController>();
+        if (bHandler == null) bHandler = GameObject.FindObjectOfType<ButtonHandler>();
+        if (playerC == null) playerC = GameObject.FindObjectOfType<PlayerController>();
         enemyDefeated = false;
         lavaEnemy = false;
         stoneEnemy = false;
@@ -38,6 +38,8 @@ public class TpBattle : MonoBehaviour
 
     void Update()
     {
+        if (bHandler == null || playerC == null || player == null) return;
+
         enemyhp = bHandler.eHp;
         if (bHandler.nextFight == 0) enemyDefeated = true;
 
@@ -60,6 +62,12 @@ public class TpBattle : MonoBehaviour
 
     private void MoveToBattle(GameObject plane, GameObject enemy)
     {
+        if (player == null || plane == null || enemy == null)
+        {
+            Debug.LogError("Battle placement needs a player, battle plane and enemy.", this);
+            return;
+        }
+
         Vector3 position = plane.transform.position + new Vector3(0, 0.5f, 0);
         player.transform.position = position;
         enemy.transform.position = position + new Vector3(0, 0.5f, 10);
@@ -69,20 +77,20 @@ public class TpBattle : MonoBehaviour
     {
         if (lavaEnemy)
         {
-            enemy1.SetActive(false);
+            if (enemy1 != null) enemy1.SetActive(false);
             PrepareNextFight(nextHealth: 15, xBound: 17, zBound: 10);
             bHandler.yourTurn = true;
             lavaEnemy = false;
         }
         else if (stoneEnemy)
         {
-            enemy2.SetActive(false);
+            if (enemy2 != null) enemy2.SetActive(false);
             PrepareNextFight(nextHealth: 20, xBound: 21, zBound: 14);
             stoneEnemy = false;
         }
         else if (grassEnemy)
         {
-            enemy3.SetActive(false);
+            if (enemy3 != null) enemy3.SetActive(false);
             op = true;
         }
     }
@@ -110,6 +118,14 @@ public class TpBattle : MonoBehaviour
 
     private void ReturnToOverworld(GameObject enemy, Vector3 offset, int baseHealth, int bonusExclusive)
     {
+        if (overworld1 == null || enemy == null)
+        {
+            // Consume this request once without partially resetting the encounter.
+            bHandler.ran = false;
+            Debug.LogError("Escape needs an overworld anchor and the active enemy.", this);
+            return;
+        }
+
         enemy.transform.position = overworld1.transform.position + offset;
         player.transform.position = playerC.startPos;
         bHandler.ran = false;
